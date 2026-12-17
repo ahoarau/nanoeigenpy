@@ -16,10 +16,10 @@ jrl_configure_defaults()
 jrl_option(BUILD_TESTING "Build the tests" OFF)
 
 jrl_option(BUILD_DOCUMENTATION "Build the Doxygen documentation" OFF)
-
 jrl_option(INSTALL_DOCUMENTATION "Install the documentation" ON
       CONDITION BUILD_DOCUMENTATION FALLBACK OFF
 )
+jrl_option(NANOEIGENPY_DOXYGEN_USE_MATHJAX "Avoid latex at build time" OFF)
 
 jrl_option(BUILD_WITH_CHOLMOD_SUPPORT
       "Build with SparseSuite's Cholmod (LGPL). See CHOLMOD/Doc/License.txt for further details." OFF
