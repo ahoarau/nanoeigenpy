@@ -24,7 +24,7 @@ extra-args = [
 
 [package.host-dependencies]
 nanobind = ">=2.5.0"
-python = ">=3.10"
+python = ">=3.12"
 eigen = "*"
 eigen-abi-devel = "*"
 numpy = ">=1.22"
@@ -44,7 +44,7 @@ ccache = ">=4.13.1"
 cmake = ">=3.22"
 cxx-compiler = ">=1.11.0"
 ninja = ">=1.13.2"
-python = ">=3.10"
+python = ">=3.12"
 eigen = ">=3.4"
 numpy = ">=1.22"
 scipy = ">=1.10.0"
@@ -153,7 +153,7 @@ release-new-version = { cmd = "VERSION=$NANOEIGENPY_VERSION cmake --build build_
 python = "3.14.*"
 
 [feature.python-oldest.dependencies]
-python = "3.10.*"
+python = "3.12.*"
 
 [feature.cholmod]
 dependencies = { suitesparse = ">=7" }

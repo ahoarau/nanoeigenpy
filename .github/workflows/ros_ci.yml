@@ -26,10 +26,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # ROS2 Humble Hawksbill (May 2022 - May 2027)
-          - ROS_DISTRO: humble
-            os: Ubuntu 22.04 (Jammy)
-
           # ROS2 Jazzy Jalisco (May 2024 - May 2029)
           - ROS_DISTRO: jazzy
             os: Ubuntu 24.04 (Noble)

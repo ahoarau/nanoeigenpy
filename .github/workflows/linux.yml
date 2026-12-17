@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ubuntu_version: ["22.04", "24.04"]
+        ubuntu_version: ["24.04", "26.04"]
         build_type: [Release, Debug]
     env:
       CCACHE_BASEDIR: ${{ github.workspace }}

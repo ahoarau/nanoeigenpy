@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 
 project(
   nanoeigenpy
-  VERSION 0.12.0
+  VERSION 0.5.0
   DESCRIPTION "A support library for bindings between Eigen in C++ and Python, based on nanobind"
   HOMEPAGE_URL "https://github.com/Simple-Robotics/nanoeigenpy"
 )
@@ -35,34 +35,8 @@ endif()
 
 jrl_find_package(Eigen3 CONFIG REQUIRED EXPECTED_TARGETS Eigen3::Eigen)
 
-jrl_find_python(3.10 REQUIRED COMPONENTS Interpreter Development.Module)
-jrl_find_nanobind(2.5.0 CONFIG QUIET)
-
-if(nanobind_ROOT AND NOT nanobind_FOUND)
-  message(WARNING "nanobind found at ${nanobind_ROOT} but too old")
-endif()
-
-# On Ubuntu 24.04, the nanobind-dev package ships nanobind 1.9.2.
-# We require >=2.5.0 for nanobind_add_stub,
-# NB_SUPPRESS_WARNINGS, and visitor pattern (c++)
-if(NOT nanobind_FOUND)
-  set(nanobind_GIT_REPOSITORY "https://github.com/wjakob/nanobind.git")
-  set(nanobind_GIT_TAG "v2.10.2")
-
-  message(
-    STATUS
-    "nanobind: fallback to FetchContent from ${nanobind_GIT_REPOSITORY} (tag: ${nanobind_GIT_TAG})"
-  )
-
-  include(FetchContent)
-  FetchContent_Declare(
-    nanobind
-    GIT_REPOSITORY ${nanobind_GIT_REPOSITORY}
-    GIT_TAG ${nanobind_GIT_TAG}
-    GIT_SHALLOW True
-  )
-  FetchContent_MakeAvailable(nanobind)
-endif()
+jrl_find_python(3.12 REQUIRED COMPONENTS Interpreter Development.Module)
+jrl_find_nanobind(CONFIG QUIET)
 
 if(BUILD_WITH_CHOLMOD_SUPPORT)
   jrl_find_package(CHOLMOD REQUIRED EXPECTED_TARGETS SuiteSparse::CHOLMOD)
@@ -136,52 +110,14 @@ jrl_check_python_module_name(nanoeigenpy)
 
 target_link_libraries(nanoeigenpy PUBLIC nanoeigenpy_headers)
 
-# Stub generation requires typing-extensions >= 4.1.0 on python < 3.11
-# https://github.com/wjakob/nanobind/blob/v2.13.0/src/stubgen.py#L80
-# https://github.com/python/typing_extensions/blob/main/CHANGELOG.md#release-410-february-12-2022
-# Ubuntu 22.04 ships an incompatible version (3.10.0) of typing-extensions with python3.10
-# typing_extensions has no __version__ attribute, so query it via importlib.metadata instead.
-set(NANOEIGENPY_GENERATE_STUBS ON)
-if(Python_VERSION VERSION_LESS 3.11)
-  jrl_python_get_interpreter(python)
-  execute_process(
-    COMMAND
-      ${python} -c
-      "import importlib.metadata; print(importlib.metadata.version('typing_extensions'), end='')"
-    RESULT_VARIABLE typing_extensions_found
-    OUTPUT_VARIABLE typing_extensions_VERSION
-    ERROR_QUIET
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-  )
-
-  if(NOT typing_extensions_found EQUAL 0)
-    message(WARNING "[nanoeigenpy] typing_extensions not found, disabling stub generation")
-    set(NANOEIGENPY_GENERATE_STUBS OFF)
-  elseif(typing_extensions_VERSION VERSION_GREATER_EQUAL 4.1.0)
-    set(NANOEIGENPY_GENERATE_STUBS ON)
-    message(
-      STATUS
-      "[nanoeigenpy] typing_extensions version ${typing_extensions_VERSION} (needs >= 4.1.0) found, enabling stub generation"
-    )
-  else()
-    message(
-      WARNING
-      "[nanoeigenpy] typing_extensions version ${typing_extensions_VERSION} (needs >= 4.1.0) found, disabling stub generation"
-    )
-    set(NANOEIGENPY_GENERATE_STUBS OFF)
-  endif()
-endif()
-
-if(NANOEIGENPY_GENERATE_STUBS)
-  nanobind_add_stub(
-    nanoeigenpy_stub
-    VERBOSE
-    MODULE nanoeigenpy
-    OUTPUT ${CMAKE_BINARY_DIR}/lib/site-packages/nanoeigenpy.pyi
-    PYTHON_PATH $<TARGET_FILE_DIR:nanoeigenpy>
-    DEPENDS nanoeigenpy
-  )
-endif()
+nanobind_add_stub(
+  nanoeigenpy_stub
+  VERBOSE
+  MODULE nanoeigenpy
+  OUTPUT ${CMAKE_BINARY_DIR}/lib/site-packages/nanoeigenpy.pyi
+  PYTHON_PATH $<TARGET_FILE_DIR:nanoeigenpy>
+  DEPENDS nanoeigenpy
+)
 
 jrl_python_compute_install_dir(python_install_dir)
 # NOTE: install the whole binary dir, we need the "/" at the end to copy the content.
