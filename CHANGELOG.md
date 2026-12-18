@@ -12,8 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- Updated to jrl-cmakemodules v2:
-- drop ubuntu <= 22.04 jazzy, ROS <= humble, python <= 3.12
+- Updated to jrl-cmakemodules v2
+- drop support of ubuntu <= 22.04 jazzy, ROS <= humble, python <= 3.12 (nanobind is not available in 22.04)
 
 ## [0.5.0] - 2026-03-18
 
